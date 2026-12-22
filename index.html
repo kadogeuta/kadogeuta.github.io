@@ -2,7 +2,7 @@
 <html lang="ja" data-game="mtg">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cKoiiF1wLEjF97XKXdvj4zWlEHejS2EH2Xg33rj2i9o='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7P+uIFM+JxmV8W6btsFdM0CTFozLaIkMosNLD/z/BTs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かどげうた！</title>
 <link rel="icon" href="icon.svg?v=f19c9683">
@@ -166,6 +166,7 @@ body>header{flex-wrap:nowrap;gap:8px}.game button{min-width:66px;padding:0 10px;
 いっしょう　ネットのたからもの
 いっしょう　ネットのたからもの</textarea>
 <div class="under"><p class="hint">スペースと改行の直前で韻を踏みます。</p><button id="help">使い方</button></div>
+<p class="hint">「らしい」の「い」のように伸ばす最後の音は、数えません。数えるときは「らし・い」と書きます。</p>
 </div>
 <section>
 <p id="status" role="status">カードデータを読み込んでいます…</p>
@@ -250,16 +251,30 @@ const parse=src=>{
     if(/[^ァ-ヺー\s\p{P}\p{S}]/u.test(k)||!/[ァ-ヺ]/.test(k)){out.push({bad:1,text:t});cur=null;continue}
     if(cur&&$('join').checked)cur.lines.push(t);else out.push(cur={lines:[t]});
   }
-  for(const b of out)if(b.lines){b.text=b.lines.join(' / ');b.mo=morae(toKata(b.lines.join('')).replace(/[^ァ-ヺー]/g,''));b.v=long(vowels(b.mo));b.n=b.mo.length;b.line=b.lines.flatMap((x,i)=>morae(toKata(x).replace(/[^ァ-ヺー]/g,'')).map(()=>i));ends(b);b.base=b.mo.join('')+'|'+[...b.ends].join();const n=out.filter(z=>z!==b&&z.base===b.base&&z.key).length;b.key=b.base+(n?'#'+n:'')}
+  for(const b of out)if(b.lines){b.text=b.lines.join(' / ');count(b);ends(b);b.base=b.mo.join('')+'|'+[...b.ends].join();const n=out.filter(z=>z!==b&&z.base===b.base&&z.key).length;b.key=b.base+(n?'#'+n:'')}
   // a repeated line gets a key of its own, so its cards can be changed apart from the first one
   return out;
 };
 // Rhyme: the last morae of every lyric phrase (line end or space) weigh most, wherever the card names begin and end.
 const RHYME=[6,4,1];
+// The last sound of a phrase is not counted when it only lengthens the one before it (らしい → ラシ, そう → ソ), as it is sung on the same note.
+// らし・い counts it. b.tail: the sounds left out, by the mora they follow.
+const count=b=>{
+  b.mo=[];b.line=[];b.tail=new Map();b.stops=[];const fresh=[];
+  b.lines.forEach((l,li)=>{for(const ph of l.split(/[\s　／/]+/)){
+    const k=toKata(ph).replace(/[^ァ-ヺー・･]/g,''),mo=morae(k.replace(/[・･]/g,'')),n=mo.length;if(!n)continue;
+    const v=long(vowels(mo)),cut=n>1&&/^[アイウエオ]$/.test(mo[n-1])&&v[n-1]===v[n-2]&&!/[・･].$/.test(k);
+    // a phrase right after a sound left out starts afresh: its ウ or イ does not lengthen that phrase
+    if(b.tail.has(b.mo.length-1))fresh.push(b.mo.length);
+    if(cut)b.tail.set(b.mo.length+n-2,mo.pop());
+    for(const m of mo){b.mo.push(m);b.line.push(li)}
+    b.stops.push(mo.length);
+  }});
+  b.v=long(vowels(b.mo),fresh);b.n=b.mo.length;
+};
 const ends=b=>{
   b.ends=new Set();b.w=Array(b.n).fill(1);let at=0;
-  for(const ph of b.lines.join(' ').split(/[\s　／/]+/)){
-    const n=morae(toKata(ph).replace(/[^ァ-ヺー]/g,'')).length;if(!n)continue;
+  for(const n of b.stops){
     at+=n;b.ends.add(at-1);RHYME.forEach((r,j)=>{if(j<n)b.w[at-1-j]+=r});
   }
 };
@@ -369,7 +384,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const tags=c=>(c.kind===1?'<span class="tag">ラッシュ</span>':'')+(c.f?'<span class="tag">読み要確認</span>':'');
 // card reading: a bar marks the end of a lyric phrase, after any held sound
 const read=(b,x)=>{const bars=new Set((x.at||[]).flatMap((q,j)=>b.ends.has(x.i+j)?[(j+1<x.n?x.at[j+1]:x.c.n)-1]:[]));return x.c.mo.map((m,q)=>{const j=x.at?x.at.indexOf(q):q;return(j<0?`<span class="z">（${esc(m)}）</span>`:b.mo&&b.mo[x.i+j]===m?`<i class="same">${esc(m)}</i>`:esc(m))+(bars.has(q)?'<span class="bar">｜</span>':'')}).join('')};
-const lyric=(b,x)=>b.mo.slice(x.i,x.i+x.n).map((m,j)=>b.ends.has(x.i+j)?`<i class="${b.v[x.i+j]===x.c.v[x.at[j]]?'hit':''}">${esc(m)}</i><span class="bar">｜</span>`:esc(m)).join('');
+const lyric=(b,x)=>b.mo.slice(x.i,x.i+x.n).map((m,j)=>b.ends.has(x.i+j)?`<i class="${b.v[x.i+j]===x.c.v[x.at[j]]?'hit':''}">${esc(m)}</i>${b.tail.has(x.i+j)?`<span class="z">（${esc(b.tail.get(x.i+j))}）</span>`:''}<span class="bar">｜</span>`:esc(m)).join('');
 const mk=k=>{const m=marks[k]||'';return ['ok','ng'].map(v=>`<button class="${v}${m===v?' on':''}" data-k="${esc(k)}" data-v="${v}" aria-pressed="${m===v}">${v==='ok'?'OK':'おかしい'}</button>`).join('')};
 const row=(b,x,k,use='')=>`<li class="${marks[k]||''}"><div><div class="nm">${esc(x.c.name)}${tags(x.c)}</div><div class="rd">${read(b,x)}　<small>${esc(x.c.en)}</small></div></div><div class="mk">${use}${mk(k)}</div></li>`;
 // the plan on show in a block, with the cards the person swapped in
