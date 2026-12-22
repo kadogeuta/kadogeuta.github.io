@@ -2,7 +2,7 @@
 <html lang="ja" data-game="mtg">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7P+uIFM+JxmV8W6btsFdM0CTFozLaIkMosNLD/z/BTs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eu8EkJR7RSK7VLgmj+HjUe+0pyXXVTQ4vBAyVdaCz2U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かどげうた！</title>
 <link rel="icon" href="icon.svg?v=f19c9683">
@@ -263,7 +263,7 @@ const count=b=>{
   b.mo=[];b.line=[];b.tail=new Map();b.stops=[];const fresh=[];
   b.lines.forEach((l,li)=>{for(const ph of l.split(/[\s　／/]+/)){
     const k=toKata(ph).replace(/[^ァ-ヺー・･]/g,''),mo=morae(k.replace(/[・･]/g,'')),n=mo.length;if(!n)continue;
-    const v=long(vowels(mo)),cut=n>1&&/^[アイウエオ]$/.test(mo[n-1])&&v[n-1]===v[n-2]&&!/[・･].$/.test(k);
+    const[p,z]=vowels(mo).slice(-2),cut=n>1&&/^[アイウエオ]$/.test(mo[n-1])&&(p===z||p+z==='オウ'||p+z==='エイ')&&!/[・･].$/.test(k);
     // a phrase right after a sound left out starts afresh: its ウ or イ does not lengthen that phrase
     if(b.tail.has(b.mo.length-1))fresh.push(b.mo.length);
     if(cut)b.tail.set(b.mo.length+n-2,mo.pop());
