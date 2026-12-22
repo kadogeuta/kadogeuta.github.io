@@ -2,7 +2,7 @@
 <html lang="ja" data-game="mtg">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oFP/SgI1eUOpVpJfc+Py4OB7xTn1f0RqCO7w43Tmlfg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h8iV5YFxTzoZ1bL1P45Kh2icv65H9kB+9KeqsZSuLbc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かどげうた！</title>
 <link rel="icon" href="icon.svg?v=f19c9683">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="ja_JP">
 <link rel="canonical" href="https://kadogeuta.github.io/">
 <meta property="og:url" content="https://kadogeuta.github.io/">
-<meta property="og:image" content="https://kadogeuta.github.io/og.png?v=1ae9154e">
+<meta property="og:image" content="https://kadogeuta.github.io/og.png?v=6fd460f4">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="元の歌詞をかなで入れると、響きの近いカード名で替え歌ができます。MTGと遊戯王に対応。無料・広告なしの非公式ファン作品です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -367,18 +367,18 @@ const fits=(c,b)=>{
   return want.length===have.length&&have.every((h,i)=>{at+=h;let z=0;while(z<h-1&&c.hold.has(at-1-z))z++;return h>=want[i]&&h-z<=want[i]});
 };
 // ---- drawing ----
-// ---- sharing on X: the card names, the tag and the address of the public page. The original lyrics are never put in, as they may be someone's song. ----
-const PAGE='https://kadogeuta.github.io/',TAG='#かどげうた',POST=280;
+// ---- sharing on X: a first line with the tag, the card names and the address of the public page. The original lyrics are never put in, as they may be someone's song. ----
+const PAGE='https://kadogeuta.github.io/',HEAD='#かどげうた で歌詞を作った！\n\n',POST=280;
 // X counts Latin letters and most signs as 1, everything else (かな, 漢字, …) as 2, and any address as 23
 const weigh=s=>[...s].reduce((n,c)=>{const u=c.codePointAt(0);return n+(u<=0x10ff||(u>=0x2000&&u<=0x200d)||(u>=0x2010&&u<=0x201f)||(u>=0x2032&&u<=0x2037)?1:2)},0);
 // one text for the whole song: a line of cards per lyric line, or a card per line with an empty line between verses
 const songText=()=>{const row=many()&&!$('join').checked;return blocks.filter(z=>z.plans?.length).map(z=>shown(z).map(x=>x.c.name).join(row?'　':'\n')).join(row?'\n':'\n\n')};
 const postText=()=>{
-  const end=`\n\n${TAG}\n`,room=POST-weigh(end)-23,all=songText();
-  if(weigh(all)<=room)return all+end+PAGE;
+  const end='\n\n',room=POST-weigh(HEAD+end)-23,all=songText();
+  if(weigh(all)<=room)return HEAD+all+end+PAGE;
   // too long: whole cards only, then …
   let s='';for(const p of all.split(/(?<=[\n　])/)){if(weigh((s+p).trimEnd()+'\n…')>room)break;s+=p}
-  return s.trimEnd()+'\n…'+end+PAGE;
+  return HEAD+s.trimEnd()+'\n…'+end+PAGE;
 };
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const tags=c=>(c.kind===1?'<span class="tag">ラッシュ</span>':'')+(c.f?'<span class="tag">読み要確認</span>':'');
