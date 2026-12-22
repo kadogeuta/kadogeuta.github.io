@@ -2,7 +2,7 @@
 <html lang="ja" data-game="mtg">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h8iV5YFxTzoZ1bL1P45Kh2icv65H9kB+9KeqsZSuLbc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d0XLRHE7XWMQrfhzVZaYzOGD3ypnpwi6hFJVNbGug+Y='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かどげうた！</title>
 <link rel="icon" href="icon.svg?v=f19c9683">
@@ -314,8 +314,8 @@ const mkey=(b,x)=>part(b,x.i,x.n)+'|'+x.c.name;
 // fewer cards (better). The others between the first and the last of these are kept too, so that − and ＋ always move by one card.
 // SEAM: points for each place where a card ends together with a lyric phrase. It only decides where the cards are cut, not which card is best for a place.
 const MAXLEN=30,KEEP=8,SEAM=3;
-// In 遊戯王 the plans keep every card inside one line where that can be done, although the box for running over line ends stays ticked.
-const tidy=b=>game==='ygo'&&$('join').checked&&b.lines.length>1;
+// The plans keep every card inside one line where that can be done, although the box for running over line ends stays ticked.
+const tidy=b=>$('join').checked&&b.lines.length>1;
 const solve=b=>{
   const n=b.n,nf=$('noflag').checked,W=Array.from({length:n},()=>[]);
   for(const c of cards){
