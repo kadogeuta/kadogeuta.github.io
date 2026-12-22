@@ -2,7 +2,7 @@
 <html lang="ja" data-game="mtg">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eu8EkJR7RSK7VLgmj+HjUe+0pyXXVTQ4vBAyVdaCz2U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oFP/SgI1eUOpVpJfc+Py4OB7xTn1f0RqCO7w43Tmlfg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かどげうた！</title>
 <link rel="icon" href="icon.svg?v=f19c9683">
@@ -223,9 +223,9 @@ const V={};for(const v in ROWS)for(const c of ROWS[v])V[c]=v;
 const toKata=s=>s.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
 const morae=k=>{const o=[];for(const c of k){if(SMALL.includes(c)&&o.length)o[o.length-1]+=c;else o.push(c)}return o};
 const vowels=mo=>{const o=[];for(const m of mo){const c=m[m.length-1];if(c==='ン')o.push('ン');else if(c==='ッ')o.push('ッ');else if(c==='ー')o.push(o.length?o[o.length-1]:'ー');else o.push(V[c]||c)}return o};
-// オウ・エイ are sung as オオ・エエ, so both sides are compared in that form
+// オウ・エイ are sung as オオ・エエ, so both sides are compared in that form. Only a bare ウ or イ is held: コク and テキ keep their own vowels.
 // on lists the morae where a new word starts (空の海 → ウ), which are never read as a held vowel.
-const long=(v,on=[])=>v.map((x,i)=>i&&!on.includes(i)&&((x==='ウ'&&v[i-1]==='オ')||(x==='イ'&&v[i-1]==='エ'))?v[i-1]:x);
+const long=(v,mo,on=[])=>v.map((x,i)=>i&&!on.includes(i)&&mo[i]===x&&((x==='ウ'&&v[i-1]==='オ')||(x==='イ'&&v[i-1]==='エ'))?v[i-1]:x);
 // Each game has its own cards, marks, note, swaps and results, so the two never mix. The lyrics and the options are shared.
 // all: every card of the game. cards: the ones in use (for 遊戯王, OCG only unless Rush Duel is ticked).
 const GAMES={
@@ -270,7 +270,7 @@ const count=b=>{
     for(const m of mo){b.mo.push(m);b.line.push(li)}
     b.stops.push(mo.length);
   }});
-  b.v=long(vowels(b.mo),fresh);b.n=b.mo.length;
+  b.v=long(vowels(b.mo),b.mo,fresh);b.n=b.mo.length;
 };
 const ends=b=>{
   b.ends=new Set();b.w=Array(b.n).fill(1);let at=0;
@@ -632,7 +632,7 @@ const load=async g=>{
     const rd=res.body.getReader(),chunks=[];let got=0;
     for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;note(`${g.name}のカードデータを読み込んでいます… ${(got/1048576).toFixed(1)} MB`)}
     const raw=JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
-    g.all=raw.map(r=>{const c=g.row(r),on=c.on||[],mo=morae(c.kana),hold=holds(mo,vowels(mo),on);return{...c,mo,n:mo.length,hold,hq:[...hold.keys()],v:long(vowels(mo),on)}});
+    g.all=raw.map(r=>{const c=g.row(r),on=c.on||[],mo=morae(c.kana),hold=holds(mo,vowels(mo),on);return{...c,mo,n:mo.length,hold,hq:[...hold.keys()],v:long(vowels(mo),mo,on)}});
     if(G===g){draw();deal();firstTour()}
   }catch(e){g.loading=null;note('カードデータを読み込めませんでした。ページを開き直してください。')}
 };
