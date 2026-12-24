@@ -2,7 +2,7 @@
 <html lang="ja" data-game="mtg">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d0XLRHE7XWMQrfhzVZaYzOGD3ypnpwi6hFJVNbGug+Y='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1xOF23k8gSEaZKB7lFyno0j2H5EYjR962GOFLuHh4Lw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かどげうた！</title>
 <link rel="icon" href="icon.svg?v=f19c9683">
@@ -229,7 +229,7 @@ const long=(v,mo,on=[])=>v.map((x,i)=>i&&!on.includes(i)&&mo[i]===x&&((x==='ウ'
 // Each game has its own cards, marks, note, swaps and results, so the two never mix. The lyrics and the options are shared.
 // all: every card of the game. cards: the ones in use (for 遊戯王, OCG only unless Rush Duel is ticked).
 const GAMES={
-  mtg:{name:'MTG',button:'テキストが美しくない',file:'cards.json?v=d7af560d',store:'kaeuta-marks-v1',row:([name,kana,lens,en,f,sets,on])=>({name,kana,lens,en,f,sets,on})},
+  mtg:{name:'MTG',button:'テキストが美しくない',file:'cards.json?v=a2f2c332',store:'kaeuta-marks-v1',row:([name,kana,lens,en,f,sets,on])=>({name,kana,lens,en,f,sets,on})},
   ygo:{name:'遊戯王',button:'ドロー、モンスターカード！',file:'cards-ygo.json?v=0f22796b',store:'kaeuta-marks-ygo-v1',row:([name,kana,lens,en,f,sets,kind,on])=>({name,kana,lens,en,f,sets,kind,on})}
 };
 for(const g of Object.values(GAMES)){g.all=null;g.marks={};g.swaps={};g.sel={};g.cache=new Map();g.note='';try{g.marks=Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(g.store))||{}).filter(([,v])=>v==='ok'||v==='ng'))}catch(e){}}
